@@ -1,10 +1,6 @@
 # Current Workflow
 
-Our Set Authoring workflow is currently built around a set of multi-level recursive structures, which we call “stages”. They are named according to their level in the hierarchy (examples are from Lego Batman)
-
-+ SuperSet - Gotham City and it’s environs
-+ Set - Gotham City
-+ Section - City Block in Gotham City
+Our Set Authoring workflow is currently built around a set of multi-level recursive structures, which we call “stages”. They are named according to their level in the hierarchy 
 
 The leaf nodes are referred to as a “Setpiece” (e.g  individual building in City Block)
 
@@ -12,7 +8,7 @@ A Setpiece contains geometry and maybe materials.
 
 The stage files are just a simple hierarchical structure of  names, transforms, attributes and references to items lower down in the hierarchy (so a Set contains references to sections etc)... not unlike USD
 
-When authoring sets, we normally start with a library which contains a list of all of the existing set assets. We can choose to modify an existing SuperSet, Set or Section , or create a new one. In all cases, we drag the set from our library browser  into Maya where all of the hierarchy and geometry is created. There are several different “loaders” which can create the setpieces in different forms e.g: 
+When authoring sets, we normally start with a library which contains a list of all of the existing set assets. We can choose to modify an existing Set , or create a new one. In all cases, we drag the set from our library browser  into Maya where all of the hierarchy and geometry is created. There are several different “loaders” which can create the setpieces in different forms e.g: 
 + full Maya geo
 + Alembic GPUCache
 + proxy geo of various kinds
