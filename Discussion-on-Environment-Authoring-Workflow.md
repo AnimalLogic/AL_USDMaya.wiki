@@ -69,4 +69,4 @@ If we drag and drop elements from the library, we could probably target either M
 ## References
 + There’s a talk from Siggraph 2017  by Jens Jebens and Damien Grey called ["Evolving Complexity Management on “The LEGO Batman Movie”"](https://dl.acm.org/citation.cfm?id=3085059) which describes the current pipeline in detail 
 
-+ Similar is Dreamworks system [Tiber])http://delivery.acm.org/10.1145/2620000/2614122/a56-low.pdf?ip=110.175.43.69&id=2614122&acc=ACTIVE%20SERVICE&key=4D4702B0C3E38B35%2E4D4702B0C3E38B35%2E91A84F226C8F565B%2E4D4702B0C3E38B35&__acm__=1518909969_15eddaaa4b0e566a0a8be0be55950f14)
++ Similar is Dreamworks system [Tiber](http://delivery.acm.org/10.1145/2620000/2614122/a56-low.pdf?ip=110.175.43.69&id=2614122&acc=ACTIVE%20SERVICE&key=4D4702B0C3E38B35%2E4D4702B0C3E38B35%2E91A84F226C8F565B%2E4D4702B0C3E38B35&__acm__=1518909969_15eddaaa4b0e566a0a8be0be55950f14)
