@@ -1,6 +1,6 @@
 # Current Workflow
 
-Our **Set Authoring workflow** is currently built around a set of multi-level recursive structures, which are referred to as “stages”. They are named according to their level in the hierarchy (examples are from Lego Batman):
+Our **Set Authoring workflow** is currently built around a set of multi-level recursive structures, which are referred to as “Stages”. They are named according to their level in the Stage hierarchy (examples are from Lego Batman):
 
 | Name | Level | Example |
 | ------------- | --|---------------|
@@ -15,7 +15,9 @@ A Setpiece contains geometry and maybe materials.
 The stage files are just a simple hierarchical structure of attributes e.g
 + name
 + transform
-+ assetreference (to an item in the next level down of set hierarchy...so a Set contains references to Sections etc)... 
++ assetidentifier (name based reference to an item in the next level down of set hierarchy...so a Set contains references to Sections etc)... 
+
+We have quite strict rules for what can be included at each stage. A superset can only contain references to sets, a set can only contain instances of sections, a section can only contain instances of setpieces etc.
 
 ..so it's not unlike a simpler, special case USD.
 
@@ -25,10 +27,9 @@ When authoring sets, we normally start with a library which contains a list of a
 + Alembic GPUCache
 + proxy geo of various kinds
 + renderable geometry with full shading and any procedural FX
-Etc
 
 
-When we translate to maya, transforms in the maya hierarchy which are root nodes of stages or setpieces get a copy of the data from the scenery file (e.g the the full pathname in the scenery hierarchy)- so, if we're careful to only translate one "stage" at a time to ensure we only have to deal with a single layer,  we can generate a new scenery file from the data we have in maya.  This means we can just use maya’s tools to perform our set of Environment Authoring Operations (which artists like to use maya for - the familiar manipulators, ctrl-D to duplicate etc).
+When we translate to Maya, transforms in the Maya hierarchy which are root nodes of stages get a copy of the data from the scenery file (e.g the the full pathname in the scenery hierarchy)- so, if we're careful to only translate one "stage" at a time to ensure we only have to deal with a single layer,  we can generate a new scenery file from the data we have in maya.  This means we can just use maya’s tools to perform our set of Environment Authoring Operations (which artists like to use maya for - the familiar manipulators, ctrl-D to duplicate etc).
 
 A sample of those operations:
 + duplicate and/or instance parts of the hierarchy (ctrl-D)
@@ -46,21 +47,21 @@ Let's call this the "breadcrumb" approach - we're reconstructing a new scenery f
 
 We’re working on “Geometry Translation & Editing” in USD at the moment - naively using this for environments would let us take entire chunks of hierarchy and geo in USD and convert to maya, where we could perform our “environment operations” above.. 
 However as we are translating the composed/flattened USD Stage:
-+ we lose references, other composition operators, and layering info from the original USD stage
++ we lose references, other composition operators, and layering info from the original USD stage (The layering problem could be solved if Maya had some mechanism for layering data - there are both new and old "Render Layers" APIs, but anecdotally, these are not expressive enough to be able to describe the USD data) 
 + It's not very scalable, as we will hit limits on maya transforms and meshes fairly quickly 
 
 # Suggestion #1: Translate Transforms only, with breadcrumbs
 If we translate just group nodes and not shapes (which refer back to the original USD mesh) to maya, for a single stage (as per scenery) is this enough for us to be able to:
 + perform the operations of interest above? What happens if we ctrl-D on something like this, or rename nodes, does it behave?
-+ write back using the breadcrumbs approach?
++ write back using the "breadcrumbs" approach?
 
-This would require a specialised bidirectional Set translator to and from maya which we will need to write
+This would require the development of a custom bidirectional Set translator to and from maya 
 
 Potential problems:
-+ USD prims can contain lots of attributes, relationships etc (unlike the Scenery case which is fairly constrained)- if we translate from USD to maya and back again, we'll need to maintain these, either by keeping a reference to the original data, or a copy, and deal with any instances/duplicates appropriately. One solution would be to constrain the data we store on those grouping prims to be data which maya can read and write
++ USD prims can contain lots of attributes, relationships etc (unlike the Scenery case which is fairly constrained)- if we translate from USD to maya and back again, we'll need to maintain these, either by keeping a reference to the original data, or a copy, and deal with any instances/duplicates appropriately. One solution would be to constrain the data we store on those grouping prims to be data which maya can easily read and write
  
 ## Additional Notes
-1. A (more USD centric) workflow might be to be able to select individual groups or setpieces in the AL_USDMaya Proxy Shape viewport (like we do now in our set overrides workflow) and be able to perform the operations on them maya-natively (e.g duplicate) and convert each of these back into a USD equivalent operation(s) where it exists (sounds like we would need a hook where we could implement our own operation). It might be possible to do this already with maya events, but could get messy - sounds like something Autodesk might want to help us with? This approach would also minimise the amount of geo being brought into maya which would be good for scalability. It might work for duplicate, but probably not for something like re-organising hierarchy where you really need to see the hierarchy in maya.
+1. A (more USD centric and future) workflow might be to be able to select individual groups or setpieces in the AL_USDMaya Proxy Shape viewport (like we do now in our set overrides workflow) and be able to perform the operations on them maya-natively (e.g duplicate) and convert each of these back into a USD equivalent operation(s) where it exists (sounds like we would need a hook where we could implement our own operation). It might be possible to do this already with maya events, but could get messy - sounds like something Autodesk might want to help us with? This approach would also minimise the amount of geo being brought into maya which would be good for scalability. It might work for duplicate, but probably not for something like re-organising hierarchy where you really need to see the hierarchy in maya.
 2. Rather than duplicate USD Info in maya, or store a reference to it, could we use GUIDs on each prim to track match between translated objects in maya and their source? We would have to generate new GUIDS after instancing/duplication etc. Might work if we don't intend editing many of the attributes in maya.
 3. USD support for overs of rename/reparent/duplicate etc - Would this support make anything easier?
 
