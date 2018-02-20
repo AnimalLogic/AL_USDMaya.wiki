@@ -1,6 +1,6 @@
 # Current Workflow
 
-Our Set Authoring workflow is currently built around a set of multi-level recursive structures, which are referred to as “stages”. They are named according to their level in the hierarchy (examples are from Lego Batman):
+Our **Set Authoring workflow** is currently built around a set of multi-level recursive structures, which are referred to as “stages”. They are named according to their level in the hierarchy (examples are from Lego Batman):
 
 | Name | Level | Example |
 | ------------- | --|---------------|
@@ -66,6 +66,9 @@ Potential problems:
 
 ## Additional Operations: Adding Stages/Setpieces from the Library
 If we drag and drop elements from the library, we could probably target either Maya or USD for these operations? (mostly calling a function to add some hierarchy in either case?)
+
+## Overriding Sets
+We already support this for transforms and visibility etc - you import a set, choose a layer to store any overrides, and make changes. In our Set pipeline, we don't normally allow the addition of new "setpieces" in override layers, although we do support various kinds of geometry replacement/substitution.
 
 
 ## References
