@@ -7,15 +7,15 @@ Our **Set Authoring workflow** is currently built around a set of multi-level re
 | SuperSet   | 3 | Gotham City and it’s environs  |
 | Set   | 2 | Gotham City District  |
 | Section | 1 | City Block in Gotham City |
-| Setpiece| 0 | individual building in a City Block - Leaf node|
+| Setpiece| 0 | individual building in a City Block - Leaf node. A Setpiece contains geometry and maybe materials.|
+
+We author these stages globally - they are usable in any shot. There is another level called ShotSet which is shot-based, which allows Sets or SuperSets to be referenced/instanced in. Additionally, many departments such as tracking, layout, FX add their own level of per-shot Set overrides
 
 
-A Setpiece contains geometry and maybe materials.
-
-The stage files are just a simple hierarchical structure of attributes e.g
+The stage files are just a simple hierarchical structure of nodes with attributes e.g
 + name
 + transform
-+ assetidentifier (name based reference to an item in the next level down of set hierarchy...so a Set contains references to Sections etc)... 
++ optionally/except at the leaf node - an assetidentifier (name based reference to an item in the next level down of set hierarchy...so a Set contains references to Sections etc)... 
 
 We have quite strict rules for what can be included at each stage. A superset can only contain references to sets, a set can only contain instances of sections, a section can only contain instances of setpieces etc.
 
