@@ -1,6 +1,6 @@
 # Current Workflow
 
-Our **Set Authoring workflow** is currently built around a set of multi-level recursive structures, which are referred to as “Stages”. They are named according to their level in the Stage hierarchy (examples are from Lego Batman):
+Our **Set Authoring workflow** is currently built around a set of recursive scene files, analogous to USD layers,  which are referred to as “Stages”. They are named according to their level in the Stage hierarchy (examples are from Lego Batman):
 
 | Name | Level | Example |
 | ------------- | --|---------------|
@@ -17,7 +17,7 @@ The stage files are just a simple hierarchical structure of nodes with attribute
 + transform
 + optionally/except at the leaf node - an assetidentifier (name based reference to an item in the next level down of set hierarchy...so a Set contains references to Sections etc)... 
 
-We have quite strict rules for what can be included at each stage. A superset can only contain references to sets, a set can only contain instances of sections, a section can only contain instances of setpieces etc.
+We have quite strict rules for what can be included at each stage. A superset can only contain references to sets, a set can only contain instances of sections, a section can only contain instances of setpieces etc. In theory this is configurable
 
 ..so it's not unlike a simpler, special case USD.
 
