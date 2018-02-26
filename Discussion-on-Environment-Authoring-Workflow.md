@@ -68,6 +68,9 @@ Potential problems:
 ## Additional Operations: Adding Stages/Setpieces from the Library
 If we drag and drop elements from the library, we could probably target either Maya or USD for these operations? (mostly calling a function to add some hierarchy in either case?)
 
+## Targetting different layers
+In the workflow outlined above, we would like to be able to target different layers e.g have a layer UI that allows us to select the appropriate SuperSet/Set/Section to target when making changes. Or perhaps it's more appropriate to try and specify "Target changes to my owning SuperSet/Set/Section - as each translated prim can only belong to at most one of each". 
+
 ## Overriding Sets
 We already support this for transforms and visibility etc - you import a set, choose a layer to store any overrides, and make changes. In our Set pipeline, we don't normally allow the addition of new "setpieces" in override layers, although we do support various kinds of geometry replacement/substitution.
 
