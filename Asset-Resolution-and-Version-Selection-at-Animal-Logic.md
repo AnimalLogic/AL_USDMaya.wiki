@@ -87,13 +87,23 @@ We can manipulate this cache to copy the contents to a new location (like a prim
 The system can be configured to look up specific packages and other sources of version information via it's API. This configuration can be represented as a blob of JSON for serialisation. The configuration is stored in different places depending on the use case - Glimpse stores it's configuration in it's Render Scene Description files, in Maya it is stored in a specific maya node, and shared between multiple tools/libraries
 
 # Comparison with Pixar's approach
-See https://groups.google.com/forum/#!msg/usd-interest/rTebJeQQXVA/o09edgGaAgAJ and other USD interest threads for more info, but to summarise, Pixar have a system that relies on an external process querying their AMS DB, writing out symlinks to snapshot the "right" versions at particular times (e.g every night), and then configuring their Resolver via search paths to look at the file locations where those symlinks live. Their asset references are mostly relative, and contain no version information. They do use USD's [ARAssetInfo](https://graphics.pixar.com/usd/docs/api/class_ar_asset_info.html) to store debug information about what version of an asset was in the symlink at the time a USD file was generated
 
-Some relevant posts from Spiff:
-1. _"You've addressed that part of the problem by relying on a db (presumably one you're already touching as part of publishing a new version, so not much more awkwardness).  Although we haven't re-profiled in several years, we invoked the ire of our system facilities group back in Presto days when asset-resolution involved talking to databases, because at renderfarm-scale, we wound up overtaxing the database.  So we have a firm policy of no database lookups for asset resolution"_ see [here](https://groups.google.com/d/msg/usd-interest/9JrXGGbzBnQ/RrzN2tLnAwAJ) for full thread
+Some relevant explanatory posts from Pixar on USD-Interest:
+1. _"We find it invaluable to bake a shot's asset asset (sic) paths before sending the shot off to the farm to render.  
+We refer to it as "freezing" rather than baking because it is freezing the floating (searchpath) asset references to 
+a particular version.  This is done not so much for performance as it is for change isolation, though it may result in
+a modest performance boost also.  The way we do it leverages "dependency analysis", which we provide the basic 
+building block for in UsdUtilsExtractExternalReferences() (which you can use in an iterative fashion), and basic 
+searchpath resolution behavior.  We always have an early entry in our resolver searchpath be "./pins", and we use 
+the results of dependency analysis to deposit symlinks in that dir that will "pin" all the assets to the versions
+resolved at the time the job launches.  One nice thing about this approach is that it requires no modifcations to 
+the resolver plugin (assuming your resolver isn't one that manufactures files on the fly)"_ See [here](https://groups.google.com/d/msg/usd-interest/rTebJeQQXVA/o09edgGaAgAJ) for full post
 
-  
-2. _"In our own custom resolver, we rely on external state to resolve versions of assets.  Our AssetResolver, which can be configured by a program, or falling back to a default configuration based on an env-var, will search a set of relevant directories on the filesystem for "asset pins" (which are really just symlinks managed by an API that consults a database).  When resolving the asset-path @Buzz/usd/Buzz.usd@, the resolver will examine the pins to see if there is a pin for "Buzz", and if so, redirect through that symlink; otherwise, it finds the "stable" version of Buzz on our "model farm""._ See [here](https://groups.google.com/d/msg/usd-interest/pC6Sov2uLB0/IWdppnE1EAAJ) for full thread 
+2. _"You've addressed that part of the problem by relying on a db (presumably one you're already touching as part of publishing a new version, so not much more awkwardness).  Although we haven't re-profiled in several years, we invoked the ire of our system facilities group back in Presto days when asset-resolution involved talking to databases, because at renderfarm-scale, we wound up overtaxing the database.  So we have a firm policy of no database lookups for asset resolution"_ see [here](https://groups.google.com/d/msg/usd-interest/9JrXGGbzBnQ/RrzN2tLnAwAJ) for full post
+
+3. _"In our own custom resolver, we rely on external state to resolve versions of assets.  Our AssetResolver, which can be configured by a program, or falling back to a default configuration based on an env-var, will search a set of relevant directories on the filesystem for "asset pins" (which are really just symlinks managed by an API that consults a database).  When resolving the asset-path @Buzz/usd/Buzz.usd@, the resolver will examine the pins to see if there is a pin for "Buzz", and if so, redirect through that symlink; otherwise, it finds the "stable" version of Buzz on our "model farm""._ See [here](https://groups.google.com/d/msg/usd-interest/pC6Sov2uLB0/IWdppnE1EAAJ) for full post
+
+To summarise my understanding, Pixar have a system that relies on an external process querying their AMS DB, writing out symlinks to snapshot the "right" versions at particular times (e.g every night), and then configuring their Resolver via search paths to look at the file locations where those symlinks live. Their asset references are mostly relative, and contain no version information. They do use USD's [ARAssetInfo](https://graphics.pixar.com/usd/docs/api/class_ar_asset_info.html) to store debug information about what version of an asset was in the symlink at the time a USD file was generated
 
 In comparison:
 * AL doesn't use symlinks at all in any Asset Resolution/Packaging related workflows
