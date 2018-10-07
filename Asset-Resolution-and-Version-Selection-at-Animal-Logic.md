@@ -77,8 +77,8 @@ When setting up a render or other Asset Resolution heavy process, we:
 + Use that cache for all frames and passes of the render. 
 
 We do this to:
-a) improve performance and eliminate load on our Asset Management DB 
-b) ensure that asset versions don't change part way through a multi-part process where temporal consistency of assets is important (e.g a render) when using dynamic version selection rules (e.g for "use latest" - caching this "freezes" the assets to the latest version available at the time the cache was generated - this is similar in intent AFAIK to what Pixar is doing with symlinks)
++ improve performance and eliminate load on our Asset Management DB 
++ ensure that asset versions don't change part way through a multi-part process where temporal consistency of assets is important (e.g a render) when using dynamic version selection rules (e.g for "use latest" - caching this "freezes" the assets to the latest version available at the time the cache was generated - this is similar in intent AFAIK to what Pixar is doing with symlinks)
 
 We can manipulate this cache to copy the contents to a new location (like a primitive version of usdz) and update the serialised cache to point to the new location. This has a couple of nice properties:
 1. It doesn't modify the Scene Description files themselves -  when they go through the Asset Resolver system the original URI lookups are redirected to another location on disk
@@ -93,12 +93,12 @@ Some relevant posts from Spiff:
 1. _"You've addressed that part of the problem by relying on a db (presumably one you're already touching as part of publishing a new version, so not much more awkwardness).  Although we haven't re-profiled in several years, we invoked the ire of our system facilities group back in Presto days when asset-resolution involved talking to databases, because at renderfarm-scale, we wound up overtaxing the database.  So we have a firm policy of no database lookups for asset resolution"_ see [here](https://groups.google.com/d/msg/usd-interest/9JrXGGbzBnQ/RrzN2tLnAwAJ) for full thread
 
   
-2. _"In our own custom resolver, we rely on external state to resolve versions of assets.  Our AssetResolver, which can be configured by a program, or falling back to a default configuration based on an env-var, will search a set of relevant directories on the filesystem for "asset pins" (which are really just symlinks managed by an API that consults a database).  When resolving the asset-path @Buzz/usd/Buzz.usd@, the resolver will examine the pins to see if there is a pin for "Buzz", and if so, redirect through that symlink; otherwise, it finds the "stable" version of Buzz on our "model farm""._
+2. _"In our own custom resolver, we rely on external state to resolve versions of assets.  Our AssetResolver, which can be configured by a program, or falling back to a default configuration based on an env-var, will search a set of relevant directories on the filesystem for "asset pins" (which are really just symlinks managed by an API that consults a database).  When resolving the asset-path @Buzz/usd/Buzz.usd@, the resolver will examine the pins to see if there is a pin for "Buzz", and if so, redirect through that symlink; otherwise, it finds the "stable" version of Buzz on our "model farm""._ See [here](https://groups.google.com/d/msg/usd-interest/pC6Sov2uLB0/IWdppnE1EAAJ) for full thread 
 
 In comparison:
 * AL doesn't use symlinks at all in any Asset Resolution/Packaging related workflows
-* We do database lookups at Asset Resolution time - but try not to do them more than once
-* We don't use search paths in our resolver - all assets are referenced explicitly by URI (this can make our USD files more dependent on having our AMS database available, and make the files less portable - unless you use "archiving/caching" as described above. We still don't have a very elegant solution to allowing URI based assets to be redirected to a users work area for example (allowing local versions of assets to override AMS managed ones)
+* We do database lookups at Asset Resolution time - but try not to do them more than necessary (once)
+* We don't use search paths in our resolver - all assets are referenced explicitly by URI. This can make our USD files more dependent on having our AMS database available, and make the files less portable - unless you use the "archiving/caching" solution as described above. We still don't have a very elegant solution to allowing URI based assets to be redirected to a users work area for example (allowing local versions of assets to override AMS managed ones), which might be referred to as "Context Specific Asset Resolution"
 
 # USD Asset Resolver
 We've implemented a USD AssetResolver on top of our  Asset Resolver library
