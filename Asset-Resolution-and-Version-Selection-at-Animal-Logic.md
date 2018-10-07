@@ -88,11 +88,18 @@ The system can be configured to look up specific packages and other sources of v
 
 # Comparison with Pixar's system
 See https://groups.google.com/forum/#!msg/usd-interest/rTebJeQQXVA/o09edgGaAgAJ and other USD interest threads for more info, but to summarise, Pixar have a system that relies on an external process querying their AMS DB, writing out symlinks to snapshot the "right" versions at particular times (e.g every night), and then configuring their Resolver via search paths to look at the file locations where those symlinks live. Their asset references are mostly relative, and contain no version information. They do use USD's [ARAssetInfo](https://graphics.pixar.com/usd/docs/api/class_ar_asset_info.html) to store debug information about what version of an asset was in the symlink at the time a USD file was generated
-(@todo: This section needs more work!)
+
+Some relevant posts from Spiff:
+1. _"You've addressed that part of the problem by relying on a db (presumably one you're already touching as part of publishing a new version, so not much more awkwardness).  Although we haven't re-profiled in several years, we invoked the ire of our system facilities group back in Presto days when asset-resolution involved talking to databases, because at renderfarm-scale, we wound up overtaxing the database.  So we have a firm policy of no database lookups for asset resolution"_ see [here](https://groups.google.com/d/msg/usd-interest/9JrXGGbzBnQ/RrzN2tLnAwAJ) for full thread
+
+  
+2. _"In our own custom resolver, we rely on external state to resolve versions of assets.  Our AssetResolver, which can be configured by a program, or falling back to a default configuration based on an env-var, will search a set of relevant directories on the filesystem for "asset pins" (which are really just symlinks managed by an API that consults a database).  When resolving the asset-path @Buzz/usd/Buzz.usd@, the resolver will examine the pins to see if there is a pin for "Buzz", and if so, redirect through that symlink; otherwise, it finds the "stable" version of Buzz on our "model farm""._
+
 
 In comparison:
-* We don't use symlinks to freeze Asset Versions
-* We don't use search paths in our resolver - all assets are referenced explicitly by URI
+* AL doesn't use symlinks at all in any Asset Resolution/Packaging related workflows
+* We do database lookups at Asset Resolution time - but try not to do them more than once
+* We don't use search paths in our resolver - all assets are referenced explicitly by URI (this can make our USD files more dependent on having our AMS database available, and make the files less portable - unless you use "archiving/caching" as described above. We still don't have a very elegant solution to allowing URI based assets to be redirected to a users work area for example (allowing local versions of assets to override AMS managed ones)
 
 # USD Asset Resolver
 We've implemented a USD AssetResolver on top of our  Asset Resolver library
@@ -105,4 +112,4 @@ Some feedback on this:
 + in AL_USDMaya, where there may be many ProxyShape/Stage combinations with different  Asset Resolver configuration, we rely on a maya string attribute called "assetResolverConfig" - see [code](https://github.com/AnimalLogic/AL_USDMaya/blob/99413e2c5d1c93e4c58a63ebc8b07e23cf072e86/lib/AL_USDMaya/AL/usdmaya/nodes/ProxyShape.cpp#L1328). We abuse the [ConfigureResolverForAsset] (https://github.com/PixarAnimationStudios/USD/blob/master/pxr/usd/lib/ar/resolver.h#L70) method to "inject"configuration (in our USD  Asset Resolver code, if we detect the input string is a blob of JSON rather than a filepath, we use it to configure the resolver). This abuse of the available API makes us feel uneasy!                               
 + Unlike in Glimpse, where a Render Scene Description is read in a specific order, and we can place Render Globals and AssetResolver Configuration early on in that file and be confident they will be read before and files are resolved or pixels rendered, we can't store our  Asset Resolver config easily in a USD file as it will suffer from the classic "bootstrapping" problem and have to be read twice - once to configure the  Asset Resolver , and second to resolve references using that  Asset Resolver configuration
 + We've wanted to wrap or USD AssetResolver in a Maya Asset Resolver so that references that survive translation to Maya (e.g texture paths on lights) could be handled uniformly.. see https://groups.google.com/d/msg/usd-interest/_WVE4tHojdc/nUTgG2aLCQAJ
-
++ Documentation on the USD Asset Resolver system is fairly limited - Spiff has done a great job of explaining it in many posts on the USD Google group, [this](https://groups.google.com/d/msg/usd-interest/9JrXGGbzBnQ/_f3oaqBdAwAJ) probably being the most comprehensive, but it's still difficult to see it all in one place
