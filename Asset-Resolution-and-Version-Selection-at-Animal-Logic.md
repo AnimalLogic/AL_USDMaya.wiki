@@ -30,26 +30,31 @@ In the Animal AMS (ARK), many versions of  assets are available at the same time
 | ark://TYPE(this)/SUBTYPE(is)/SUBSUBTYPE(an)/LEAF(asset)?version=3?ext=.abc  | /jobs/sydney/this/is/an/asset/theAsset_v003.abc  |
 
 ## Asset Lookup
-In our Scene Description files (Glimpse, USD, others), there are a few ways of referencing assets:
+In our Scene Description files (Glimpse, USD, others), there are a few ways of referencing these assets
 
-+ Non-versioned URI: ark://TYPE(this)/SUBTYPE(is)/SUBSUBTYPE(an)/LEAF(asset)
-+ Versioned URI: ark://TYPE(this)/SUBTYPE(is)/SUBSUBTYPE(an)/LEAF(asset)?version=3
-+ Filepath: /jobs/sydney/this/is/an/asset/theAsset_v003.abc  (not the preferred option, it's not multisite)
+| Type | Example |
+| ------------- | ------------- |
+| Non-versioned URI | ark://TYPE(this)/SUBTYPE(is)/SUBSUBTYPE(an)/LEAF(asset) |
+| Versioned URI | ark://TYPE(this)/SUBTYPE(is)/SUBSUBTYPE(an)/LEAF(asset)?version=3 | 
+| Filepath | /jobs/sydney/this/is/an/asset/theAsset_v003.abc |
 
-In the case of 1, version selection is required - if there is no additional configuration provided, our Asset Resolver system will choose the latest version available (we can also block this "defaulting to latest" behaviour if we like )
+In the case of Non-Versioned, version selection is required - if there is no explicit configuration provided, our Asset Resolver system will choose the latest version available (we can also block this "defaulting to latest" behaviour if we like)
  
 # Packages
 ## Representation
 When we set up asset resolution, it's configuration can include references to packages (and other sources of version information) Their content is a set (any asset can only appear once) of asset Identifiers and versions as mentioned above. 
 A simple example looks something like this (where the first column is the AMS Identifier, and the second column the version to use)
 ```
-ark://TYPE(this)/SUBTYPE(is)/SUBSUBTYPE(an)/LEAF(asset) : 3
-ark://TYPE(this)/SUBTYPE(is)/SUBSUBTYPE(another)/LEAF(asset) : 7
+/TYPE(this)/SUBTYPE(is)/SUBSUBTYPE(an)/LEAF(asset) : 3
+/TYPE(this)/SUBTYPE(is)/SUBSUBTYPE(another)/LEAF(asset) : 7
 ```
 For any AMS identifer, we force a specific asset version to use (version 3 and version 7 respectively in the example above).
 Note that this AMS identifier is not a full URI as described, it's only the part that identifies the "Asset" in our AMS DB rather than a full URI which references a specific filepath and/or versions (full spec/discussion of our URI schemes, similar to [Bluesky](https://medium.com/blue-sky-tech-blog/conduit-pipeline-resource-identifiers-4432776da6ab) is outside the scope of this discussion)
 
-This package can be stored in a file or in a Database - the important thing is that we can pass a reference to it to our AssetResolver before a Scene Description file is opened, and for every input Asset Identifier, the package is checked, and the corresponding version is used if found
+This package can be stored in a file or in a Database - the important thing is that we can pass a reference to it to our AssetResolver before a Scene Description file is opened, and for every input Asset Identifier, the package is checked, and the corresponding version is used if found.
+
+It would be reasonable to imagine  that this fairly hardcoded mapping between the AMS Identifier part of the URI and a version, which modifies a URI from:
+"ark://TYPE(this)/SUBTYPE(is)/SUBSUBTYPE(an)/LEAF(asset)" to "ark://TYPE(this)/SUBTYPE(is)/SUBSUBTYPE(an)/LEAF(asset)?version=X" could easily be generalised into a more general purpose expression system to match and replace patterns, and we've gone part of the way along this path
 
 ## Authoring
 Packages are generated in 2 ways:
