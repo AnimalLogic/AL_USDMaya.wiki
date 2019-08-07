@@ -52,7 +52,7 @@ This is heavily biased towards AL_USDMaya - someone with deeper knowledge of the
 |**Import from File**||| || Priority #1 for ADSK plugin? |
 ||Lights|yes |yes| PxrUsd only supports RfM Lights, AL_USD has reference DistantLight importer |
 ||Supported Animation| yes| yes| through time1 connection|
-||"AlembicMaya" style Animated Geometry Cache | yes | no | see [docs](https://github.al.com.au/rnd/AL_USDMaya/blob/develop/src/docs/animation.md#driving-animated-maya-meshes-from-usd)
+||"AlembicMaya" style Animated Geometry Cache | yes | [yes](https://github.com/PixarAnimationStudios/USD/commit/3e33d91351a0eef1c9ca3374b2d70cb0f18d200a)| see [docs](https://github.al.com.au/rnd/AL_USDMaya/blob/develop/src/docs/animation.md#driving-animated-maya-meshes-from-usd)
 ||Load Part of Stage |yes| yes| yes, each plug-in has it's own way of importing 'fast' (ie: proxyShape), then diving down into transforms to interact with / update the usd stage (visible in the viewport )|
 ||**Shaders** |no |yes| PxrUsd only supports RfM Shaders|
 ||**Custom Shapes, Transforms** | yes - enumerate special features |?| |
